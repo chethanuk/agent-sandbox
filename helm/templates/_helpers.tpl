@@ -50,9 +50,10 @@ The controller image reference.
 
 {{/*
 An integer flag value. Values files decode numbers as float64, so a whole
-float in the int64 range renders as an integer instead of 1e+06. Anything
-else renders as given so the binary still rejects invalid input.
+float below 2^53 in magnitude renders as an integer instead of 1e+06. Larger
+floats may already be rounded, so they render as given, like anything else,
+and the binary rejects them instead of using a different number.
 */}}
 {{- define "agent-sandbox.int" -}}
-{{- if and (kindIs "float64" .) (eq . (floor .)) (ge . -9.223372036854775808e18) (lt . 9.223372036854775808e18) }}{{ int64 . }}{{ else }}{{ . }}{{ end }}
+{{- if and (kindIs "float64" .) (eq . (floor .)) (gt . -9.007199254740992e15) (lt . 9.007199254740992e15) }}{{ int64 . }}{{ else }}{{ . }}{{ end }}
 {{- end }}
